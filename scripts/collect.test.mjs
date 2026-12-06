@@ -28,6 +28,7 @@ function fixture() {
     user('WHY', '2026-03-03T14:05:00'),
     user('why?', '2026-03-05T10:00:00'),
     user('please </script><b>x</b> thanks', '2026-03-05T10:01:00'),
+    user('please </script><b>x</b> thanks', '2026-03-05T10:01:30'),
     user('fix this', '2026-03-02T02:20:00', { uuid: 'dup' }), // replayed line from a resumed session
     user('fix this', '2025-03-02T02:20:00'), // other year
     user('[Request interrupted by user]', '2026-03-05T10:02:00'),
@@ -54,18 +55,22 @@ test('aggregates a year of transcripts', () => {
   execFileSync('node', [COLLECT, '--dir', dir, '--year', '2026', '--out', out, '--json', json]);
   const d = JSON.parse(fs.readFileSync(json, 'utf8'));
 
-  assert.equal(d.totals.prompts, 6);
+  assert.equal(d.totals.prompts, 7);
   assert.equal(d.totals.interrupts, 1);
   assert.equal(d.totals.replies, 3);
   assert.equal(d.totals.toolCalls, 3);
   assert.equal(d.totals.activeDays, 4);
   assert.equal(d.streak, 3);
-  assert.deepEqual(d.topPrompts, [{ text: 'fix this', count: 3 }, { text: 'why', count: 2 }]);
+  assert.deepEqual(d.topPrompts, [
+    { text: 'fix this', count: 3 },
+    { text: 'why', count: 2 },
+    { text: 'please </script><b>x</b> thanks', count: 2 },
+  ]);
   assert.deepEqual(d.mostSent, { text: 'fix this', count: 3, peakHour: 2 });
   // Subagent chatter doesn't count toward Claude's catchphrases.
   assert.deepEqual(d.catchphrases, [{ text: "You're absolutely right", count: 1 }, { text: 'Good catch', count: 1 }]);
   assert.deepEqual(d.tokens, { input: 30, output: 300, cacheRead: 3000, cacheWrite: 15 });
-  assert.deepEqual(d.manners, { please: 1, thanks: 1, swears: 0, shouting: 1 });
+  assert.deepEqual(d.manners, { please: 2, thanks: 2, swears: 0, shouting: 1 });
   assert.deepEqual(d.slashCommands, [{ name: '/clear', count: 1 }]);
   assert.ok(d.tools.some((t) => t.name === 'mcp__notion'));
 
