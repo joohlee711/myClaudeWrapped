@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22,6 +22,7 @@
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     user-select: none; -webkit-user-select: none;
+    word-break: keep-all;
   }
 
   /* 9:16 stage; everything inside is sized in container units so it scales as one piece. */
@@ -39,7 +40,7 @@
   #bars i b { display: block; height: 100%; width: 0; background: currentColor; border-radius: inherit; }
   #chip {
     position: absolute; z-index: 5; top: 4.2cqh; right: 4cqw;
-    font-size: 2.6cqw; font-weight: 800; letter-spacing: .12em;
+    font-size: 2.9cqw; font-weight: 800; letter-spacing: .04em;
     padding: .5em .9em; border-radius: 99px; background: currentColor;
   }
   #chip span { color: var(--ink); mix-blend-mode: normal; }
@@ -83,7 +84,7 @@
   @keyframes rise { to { opacity: 1; translate: 0 0; } }
   .paused .slide.on *, .paused .slide.on { animation-play-state: paused !important; }
 
-  .kicker { font-size: 2.9cqw; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 3cqh; }
+  .kicker { font-size: 3.5cqw; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 3cqh; }
   .kicker.tag { align-self: flex-start; background: var(--fg); color: var(--bg); padding: .55em 1em; border-radius: 99px; }
   h1 { font-size: 15cqw; line-height: .92; letter-spacing: -.055em; font-weight: 900; text-wrap: balance; }
   h2 { font-size: 10.5cqw; line-height: .96; letter-spacing: -.05em; font-weight: 900; text-wrap: balance; }
@@ -92,12 +93,12 @@
   .sub b { font-weight: 900; opacity: 1; }
   .giant { font-size: 25cqw; line-height: .85; letter-spacing: -.07em; font-weight: 900; font-variant-numeric: tabular-nums; display: block; margin-bottom: 2cqh; }
   .giant.long { font-size: 19cqw; }
-  .hint { position: absolute !important; bottom: 5cqh; left: 8cqw; right: 8cqw; font-size: 3cqw; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+  .hint { position: absolute !important; bottom: 5cqh; left: 8cqw; right: 8cqw; font-size: 3.3cqw; font-weight: 700; letter-spacing: .03em; opacity: .7; }
 
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3cqw; margin-top: 5cqh; }
   .stat { border-top: .7cqw solid currentColor; padding-top: 1.5cqh; }
   .stat strong { display: block; font-size: 8cqw; letter-spacing: -.05em; font-weight: 900; font-variant-numeric: tabular-nums; }
-  .stat > span { font-size: 2.8cqw; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+  .stat > span { font-size: 3.3cqw; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .8; }
 
   .rank { display: grid; grid-template-columns: 11cqw 1fr; align-items: start; margin-top: 3.2cqh; }
   .rank .n { font-size: 12cqw; line-height: .9; font-weight: 900; letter-spacing: -.06em; }
@@ -132,7 +133,7 @@
   .clock i.peak { background: var(--pop); opacity: 1; }
   .slide.on .clock i { animation: growy .8s var(--ease) forwards; animation-delay: calc(var(--n) * .03s + .5s); }
   @keyframes growy { to { scale: 1 1; } }
-  .axis { display: flex; justify-content: space-between; font-size: 2.6cqw; font-weight: 800; letter-spacing: .08em; margin-top: 1cqh; opacity: .7; }
+  .axis { display: flex; justify-content: space-between; font-size: 3cqw; font-weight: 800; letter-spacing: .08em; margin-top: 1cqh; opacity: .7; }
 
   .card {
     background: var(--cream); color: var(--ink); border-radius: 6cqw; padding: 4cqh 6cqw;
@@ -142,7 +143,7 @@
   .card h2 { font-size: 11cqw; color: var(--cobalt); }
   .card p { font-size: 3.7cqw; line-height: 1.3; font-weight: 600; margin-top: 1.4cqh; }
   .card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqh 4cqw; margin-top: 3cqh; border-top: .6cqw solid var(--ink); padding-top: 2.4cqh; }
-  .card dt { font-size: 2.5cqw; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .65; }
+  .card dt { font-size: 3cqw; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; opacity: .65; }
   .card dd { font-size: 5.4cqw; font-weight: 900; letter-spacing: -.04em; overflow-wrap: anywhere; line-height: 1.05; }
   .again {
     align-self: center; margin-top: 4cqh; font: inherit; font-size: 3.6cqw; font-weight: 900; letter-spacing: .08em; text-transform: uppercase;
@@ -159,27 +160,27 @@
 <body>
 <main id="stage" aria-live="polite">
   <div id="bars"></div>
-  <div id="chip" hidden><span>DEMO DATA</span></div>
+  <div id="chip" hidden><span>데모 데이터</span></div>
 </main>
 
 <script>
 // scripts/collect.mjs replaces this null with your real stats.
 const EMBEDDED = /*__WRAPPED_DATA__*/null;
 
-// Shown until you run the collector. Invented numbers.
+// 수집기를 돌리기 전에 보여주는 지어낸 숫자.
 const DEMO = {
   year: new Date().getFullYear(),
   totals: { sessions: 1284, prompts: 21930, replies: 164200, toolCalls: 141870, activeDays: 301, projects: 37, interrupts: 2466, avgPromptChars: 74, longestPrompt: 9120 },
   tokens: { input: 5.1e6, output: 4.4e7, cacheRead: 6.2e9, cacheWrite: 4.1e8 },
   topPrompts: [
-    { text: 'continue', count: 1907 },
-    { text: 'still broken', count: 1122 },
-    { text: 'no. revert that', count: 640 },
-    { text: 'why', count: 388 },
-    { text: 'ship it', count: 251 },
+    { text: '계속해', count: 1907 },
+    { text: '아직도 안 돼', count: 1122 },
+    { text: '아니 되돌려', count: 640 },
+    { text: '왜', count: 388 },
+    { text: '배포하자', count: 251 },
   ],
   topOpeners: [],
-  mostSent: { text: 'that is NOT what i asked for', count: 276, peakHour: 2 },
+  mostSent: { text: '내가 시킨 건 그게 아니잖아', count: 276, peakHour: 2 },
   catchphrases: [{ text: "You're absolutely right", count: 4390 }, { text: 'Good catch', count: 912 }],
   tools: [
     { name: 'Bash', count: 52110 }, { name: 'Read', count: 38400 }, { name: 'Edit', count: 29950 },
@@ -214,26 +215,31 @@ function h(tag, props, ...kids) {
   for (const kid of kids.flat()) if (kid) el.append(kid);
   return el;
 }
-const fmt = (n) => Math.round(n).toLocaleString('en-US');
+const fmt = (n) => Math.round(n).toLocaleString('ko-KR');
+// 한국식 큰 수 표기: 14.2만, 67억, 1.2조
 function compact(n) {
-  for (const [v, s] of [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']]) {
+  for (const [v, s] of [[1e12, '조'], [1e8, '억'], [1e4, '만']]) {
     if (n >= v) return (n / v).toFixed(n / v >= 100 ? 0 : 1).replace(/\.0$/, '') + s;
   }
-  return String(Math.round(n));
+  return fmt(n);
 }
-const hourLabel = (hr) => `${hr % 12 || 12}${hr < 12 ? 'am' : 'pm'}`;
-const plural = (n, word) => `${fmt(n)} ${word}${n === 1 ? '' : 's'}`;
+function hourLabel(hr) {
+  if (hr === 0) return '자정';
+  if (hr === 12) return '낮 12시';
+  const part = hr < 6 ? '새벽' : hr < 12 ? '오전' : hr < 18 ? '오후' : hr < 22 ? '저녁' : '밤';
+  return `${part} ${hr % 12}시`;
+}
 // A number that counts up when its slide appears.
 const count = (n, cls, format = fmt) => h('span', { class: cls || '', 'data-count': n, 'data-format': format === compact ? 'compact' : 'fmt', text: '0' });
 const shapes = (...names) => names.map((n) => h('div', { class: `shape ${n}` }));
 function duration(mins) {
-  if (mins < 60) return plural(mins, 'minute');
+  if (mins < 60) return `${fmt(mins)}분`;
   const hrs = mins / 60;
-  return hrs < 48 ? `${hrs.toFixed(hrs < 10 ? 1 : 0).replace(/\.0$/, '')} hours` : `${Math.round(hrs / 24)} days`;
+  return hrs < 48 ? `${hrs.toFixed(hrs < 10 ? 1 : 0).replace(/\.0$/, '')}시간` : `${Math.round(hrs / 24)}일`;
 }
 function prettyDate(key) {
-  const [y, m, d] = key.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  const [, m, d] = key.split('-').map(Number);
+  return `${m}월 ${d}일`;
 }
 
 /* ---------- derived ---------- */
@@ -244,25 +250,25 @@ const totalTokens = D.tokens.input + D.tokens.output + D.tokens.cacheRead + D.to
 const toolCount = (name) => (D.tools.find((t) => t.name === name) || { count: 0 }).count;
 
 function clockPersona() {
-  if (peakHour < 5) return ['a night owl', 'Nothing good happens after midnight. Except, apparently, your commits.'];
-  if (peakHour < 9) return ['an early bird', 'Coffee first? No. Claude first.'];
-  if (peakHour < 12) return ['a morning person', 'Fresh context window, fresh mind.'];
-  if (peakHour < 18) return ['an afternoon grinder', 'Post-lunch slump, outsourced.'];
-  if (peakHour < 22) return ['an evening shipper', 'Dinner can wait. The build cannot.'];
-  return ['a late-night hacker', '"One more prompt" is a lie you tell yourself.'];
+  if (peakHour < 5) return ['올빼미', '자정 넘어서 좋은 일은 안 생긴다던데, 커밋은 생기네요.'];
+  if (peakHour < 9) return ['얼리버드', '모닝커피보다 Claude가 먼저.'];
+  if (peakHour < 12) return ['아침형 인간', '맑은 정신, 깨끗한 컨텍스트 윈도우.'];
+  if (peakHour < 18) return ['오후의 일꾼', '식곤증은 Claude에게 외주 줬어요.'];
+  if (peakHour < 22) return ['저녁 출하파', '저녁밥은 기다려도 빌드는 못 기다리죠.'];
+  return ['심야 해커', '"딱 하나만 더"는 늘 거짓말이에요.'];
 }
 
 function persona() {
   const m = D.manners;
   const kind = m.please + m.thanks;
-  if (nightShare > 0.2) return ['The 2am Debugger', 'Your best ideas and worst decisions share a timezone.'];
-  if (T.interrupts / T.prompts > 0.1) return ['The Backseat Driver', 'You let Claude drive, with one hand on the Esc key.'];
-  if (m.swears >= 5 && m.swears > kind) return ['The Drill Sergeant', 'Feedback was given. Loudly.'];
-  if (kind / T.prompts > 0.12) return ['The Polite One', 'When the robots take over, they will remember you fondly.'];
-  if ((toolCount('Agent') + toolCount('Task')) / Math.max(T.toolCalls, 1) > 0.04) return ['The Delegator', 'Why do it yourself when a subagent can?'];
-  if (T.avgPromptChars > 400) return ['The Novelist', 'Every prompt a spec. Every spec a saga.'];
-  if (T.avgPromptChars < 40) return ['The Minimalist', 'Few words. Big expectations.'];
-  return ['The Steady Shipper', 'No drama. Just diffs.'];
+  if (nightShare > 0.2) return ['새벽 2시의 디버거', '최고의 아이디어와 최악의 결정이 같은 시간대에 나와요.'];
+  if (T.interrupts / T.prompts > 0.1) return ['조수석 잔소리꾼', '운전은 Claude에게 맡기고, 한 손은 늘 Esc 위에.'];
+  if (m.swears >= 5 && m.swears > kind) return ['호랑이 교관', '피드백은 확실히 전달됐어요. 아주 크게.'];
+  if (kind / T.prompts > 0.12) return ['예의 바른 사람', '로봇이 세상을 지배해도 당신만은 기억해 줄 거예요.'];
+  if ((toolCount('Agent') + toolCount('Task')) / Math.max(T.toolCalls, 1) > 0.04) return ['위임의 달인', '서브에이전트가 있는데 굳이 직접 할 이유가.'];
+  if (T.avgPromptChars > 400) return ['대하소설가', '프롬프트 하나가 기획서, 기획서 하나가 대서사시.'];
+  if (T.avgPromptChars < 40) return ['미니멀리스트', '말은 짧게, 기대는 크게.'];
+  return ['꾸준한 출하꾼', '드라마 없이, diff만.'];
 }
 
 /* ---------- slides ---------- */
@@ -273,20 +279,20 @@ const yearLabel = D.year ? ` ${D.year}` : '';
 add('t-ink',
   shapes('burst p-tr', 'ring p-bl'),
   h('div', { class: 'kicker tag r', i: 0, text: `Claude Code Wrapped${yearLabel}` }),
-  h('h1', { class: 'r', i: 1 }, 'You and Claude had ', h('span', { class: 'pop', text: 'a year.' })),
-  h('p', { class: 'sub r', i: 2, text: 'Every prompt. Every Esc. Every "one last fix".' }),
-  h('div', { class: 'hint r', i: 4, text: 'Tap to continue · hold to pause' }),
+  h('h1', { class: 'r', i: 1 }, 'Claude와 함께한 ', h('span', { class: 'pop', text: '한 해.' })),
+  h('p', { class: 'sub r', i: 2, text: '모든 프롬프트, 모든 Esc, 그리고 모든 "이것만 고치고 끝".' }),
+  h('div', { class: 'hint r', i: 4, text: '탭해서 넘기기 · 길게 눌러 멈춤' }),
 );
 
 add('t-cobalt',
   shapes('pill p-tr', 'burst p-bl'),
-  h('div', { class: 'kicker r', i: 0, text: 'You showed up' }),
+  h('div', { class: 'kicker r', i: 0, text: '출석 체크' }),
   h('div', { class: 'r', i: 1 }, count(T.prompts, `giant pop${T.prompts >= 1e5 ? ' long' : ''}`)),
-  h('h2', { class: 'r', i: 2, text: T.prompts === 1 ? 'prompt sent.' : 'prompts sent.' }),
+  h('h2', { class: 'r', i: 2, text: '번의 프롬프트.' }),
   h('div', { class: 'grid r', i: 3 },
-    h('div', { class: 'stat' }, h('strong', {}, count(T.sessions)), h('span', { text: 'sessions' })),
-    h('div', { class: 'stat' }, h('strong', {}, count(T.activeDays)), h('span', { text: 'active days' })),
-    h('div', { class: 'stat' }, h('strong', {}, count(T.projects)), h('span', { text: 'projects' })),
+    h('div', { class: 'stat' }, h('strong', {}, count(T.sessions)), h('span', { text: '세션' })),
+    h('div', { class: 'stat' }, h('strong', {}, count(T.activeDays)), h('span', { text: '활동한 날' })),
+    h('div', { class: 'stat' }, h('strong', {}, count(T.projects)), h('span', { text: '프로젝트' })),
   ),
 );
 
@@ -296,13 +302,13 @@ add('t-cobalt',
   if (list.length) {
     add('t-tang',
       shapes('ring p-tr', 'pill p-br'),
-      h('div', { class: 'kicker r', i: 0, text: repeated ? `Your top prompts${D.year ? ' of ' + D.year : ''}` : 'How your prompts start' }),
+      h('div', { class: 'kicker r', i: 0, text: repeated ? `${D.year ? D.year + '년 ' : ''}최다 프롬프트` : '프롬프트의 첫마디' }),
       h('div', {}, list.map((p, n) =>
         h('div', { class: 'rank r', i: n + 1 },
           h('div', { class: 'n', text: n + 1 }),
           h('div', {},
-            h('div', { class: `w${p.text.length > 18 ? ' long' : ''}`, text: repeated ? p.text : `${p.text}…` }),
-            h('div', { class: 'c', text: plural(p.count, 'time') }),
+            h('div', { class: `w${p.text.length > 14 ? ' long' : ''}`, text: repeated ? p.text : `${p.text}…` }),
+            h('div', { class: 'c', text: `${fmt(p.count)}번` }),
           ),
         ))),
     );
@@ -314,10 +320,10 @@ if (D.mostSent) {
   const share = Math.round(T.prompts / ms.count);
   add('t-lime',
     shapes('burst p-br', 'ring p-tl'),
-    h('div', { class: 'kicker r', i: 0, text: 'Your most-sent message' }),
-    h('div', { class: `bubble r${ms.text.length > 22 ? ' long' : ''}`, i: 1, text: ms.text }),
-    h('p', { class: 'sub r', i: 3 }, 'Sent ', h('b', { text: plural(ms.count, 'time') }), `. Mostly around ${hourLabel(ms.peakHour)}.`),
-    h('p', { class: 'sub r', i: 4, text: share > 1 ? `That's one in every ${fmt(share)} prompts.` : 'Consistency is a virtue.' }),
+    h('div', { class: 'kicker r', i: 0, text: '가장 많이 보낸 메시지' }),
+    h('div', { class: `bubble r${ms.text.length > 16 ? ' long' : ''}`, i: 1, text: ms.text }),
+    h('p', { class: 'sub r', i: 3 }, h('b', { text: `${fmt(ms.count)}번` }), ` 보냈어요. 주로 ${hourLabel(ms.peakHour)}쯤에.`),
+    h('p', { class: 'sub r', i: 4, text: share > 1 ? `프롬프트 ${fmt(share)}개 중 하나꼴이에요.` : '한결같다는 건 미덕이죠.' }),
   );
 }
 
@@ -325,10 +331,10 @@ if (D.catchphrases.length) {
   const [topPhrase, second] = D.catchphrases;
   add('t-ink',
     shapes('pill p-tl', 'burst p-br'),
-    h('div', { class: 'kicker tag r', i: 0, text: "Claude's top reply" }),
+    h('div', { class: 'kicker tag r', i: 0, text: 'Claude의 최다 답변' }),
     h('div', { class: `bubble claude r${topPhrase.text.length > 22 ? ' long' : ''}`, i: 1, text: `${topPhrase.text}.` }),
-    h('p', { class: 'sub r', i: 3 }, 'Said ', h('b', {}, count(topPhrase.count)), ` time${topPhrase.count === 1 ? '' : 's'}.`),
-    second ? h('p', { class: 'sub r', i: 4, text: `Runner-up: "${second.text}" (${fmt(second.count)}×).` }) : null,
+    h('p', { class: 'sub r', i: 3 }, '올해 ', h('b', {}, count(topPhrase.count), '번'), ' 말했어요.'),
+    second ? h('p', { class: 'sub r', i: 4, text: `2위: "${second.text}" (${fmt(second.count)}번)` }) : null,
   );
 }
 
@@ -336,8 +342,8 @@ if (D.tools.length) {
   const max = D.tools[0].count;
   add('t-cream',
     shapes('ring p-tr'),
-    h('div', { class: 'kicker r', i: 0, text: "Claude's toolbox" }),
-    h('h2', { class: 'r', i: 0 }, count(T.toolCalls, 'pop', compact), ' tool calls.'),
+    h('div', { class: 'kicker r', i: 0, text: 'Claude의 연장통' }),
+    h('h2', { class: 'r', i: 0 }, '도구 호출 ', h('span', { class: 'pop' }, count(T.toolCalls, '', compact), '번.')),
     h('div', { style: 'margin-top:2cqh' }, D.tools.slice(0, 5).map((t, n) =>
       h('div', { class: 'hbar r', i: n + 1 },
         h('div', { class: 'lab' }, h('span', { text: t.name.replace(/^mcp__/, 'MCP: ') }), h('span', { text: fmt(t.count) })),
@@ -351,13 +357,13 @@ if (D.tools.length) {
   const max = Math.max(...D.hours, 1);
   add('t-lilac',
     shapes('burst p-tr'),
-    h('div', { class: 'kicker r', i: 0, text: 'Your coding clock' }),
-    h('h2', { class: 'r', i: 1 }, "You're ", h('span', { class: 'pop', text: who + '.' })),
+    h('div', { class: 'kicker r', i: 0, text: '나의 코딩 시계' }),
+    h('h2', { class: 'r', i: 1 }, '당신은 ', h('span', { class: 'pop', text: who + '.' })),
     h('div', { class: 'r', i: 2 },
       h('div', { class: 'clock' }, D.hours.map((v, n) => h('i', { class: n === peakHour ? 'peak' : '', style: `--h:${(v / max) * 100}%;--n:${n}` }))),
-      h('div', { class: 'axis' }, ['12am', '6am', '12pm', '6pm', '11pm'].map((t) => h('span', { text: t }))),
+      h('div', { class: 'axis' }, ['0시', '6시', '12시', '18시', '23시'].map((t) => h('span', { text: t }))),
     ),
-    h('p', { class: 'sub r', i: 3 }, 'Peak hour: ', h('b', { text: hourLabel(peakHour) }), `. ${line}`),
+    h('p', { class: 'sub r', i: 3 }, '피크 타임: ', h('b', { text: hourLabel(peakHour) }), `. ${line}`),
   );
 }
 
@@ -365,25 +371,25 @@ if (T.interrupts > 0) {
   const every = Math.max(1, Math.round(T.prompts / T.interrupts));
   add('t-tang',
     shapes('burst p-bl', 'ring p-tr'),
-    h('div', { class: 'kicker r', i: 0, text: 'Trust issues' }),
-    h('h2', { class: 'r', i: 1, text: 'You hit Esc' }),
+    h('div', { class: 'kicker r', i: 0, text: '신뢰의 문제' }),
+    h('h2', { class: 'r', i: 1, text: 'Esc를 누른 횟수' }),
     h('div', { class: 'r', i: 2 }, count(T.interrupts, `giant pop${T.interrupts >= 1e5 ? ' long' : ''}`)),
-    h('h2', { class: 'r', i: 2, text: T.interrupts === 1 ? 'time.' : 'times.' }),
-    h('p', { class: 'sub r', i: 4, text: `Roughly once every ${plural(every, 'prompt')}. Claude was probably about to get it right.` }),
+    h('h2', { class: 'r', i: 2, text: '번.' }),
+    h('p', { class: 'sub r', i: 4, text: `프롬프트 ${fmt(every)}개에 한 번꼴이에요. Claude는 아마 막 제대로 하려던 참이었을 거예요.` }),
   );
 }
 
 if (totalTokens > 0) {
-  // War and Peace is ~587k words, call it ~780k tokens.
+  // 『전쟁과 평화』는 약 58만 7천 단어, 대략 78만 토큰.
   const books = D.tokens.output / 780000;
   add('t-cobalt',
     shapes('ring p-br', 'pill p-tl'),
-    h('div', { class: 'kicker r', i: 0, text: 'The token bill' }),
+    h('div', { class: 'kicker r', i: 0, text: '토큰 청구서' }),
     h('div', { class: 'r', i: 1 }, count(totalTokens, 'giant pop', compact)),
-    h('h2', { class: 'r', i: 2, text: 'tokens processed.' }),
-    h('p', { class: 'sub r', i: 3 }, 'Claude wrote ', h('b', { text: compact(D.tokens.output) }), ' of them back to you',
-      books >= 1 ? `, or War and Peace ${books >= 10 ? Math.round(books) : books.toFixed(1)} times over.` : '.'),
-    h('p', { class: 'sub r', i: 4, text: `${compact(D.tokens.cacheRead)} came from cache. Efficient, at least.` }),
+    h('h2', { class: 'r', i: 2, text: '토큰을 처리했어요.' }),
+    h('p', { class: 'sub r', i: 3 }, '그중 ', h('b', { text: `${compact(D.tokens.output)} 토큰` }), '은 Claude가 써서 돌려준 거예요.',
+      books >= 1 ? ` 『전쟁과 평화』 ${books >= 10 ? Math.round(books) : books.toFixed(1)}권 분량이죠.` : ''),
+    h('p', { class: 'sub r', i: 4, text: `${compact(D.tokens.cacheRead)} 토큰은 캐시에서 나왔어요. 그나마 알뜰했네요.` }),
   );
 }
 
@@ -391,33 +397,33 @@ if (totalTokens > 0) {
   const m = D.marathon && D.marathon.minutes >= 30 ? D.marathon : null;
   add('t-lime',
     shapes('pill p-br', 'burst p-tl'),
-    h('div', { class: 'kicker r', i: 0, text: 'Commitment' }),
+    h('div', { class: 'kicker r', i: 0, text: '꾸준함' }),
     h('div', { class: 'r', i: 1 }, count(D.streak, 'giant pop')),
-    h('h2', { class: 'r', i: 2, text: `day${D.streak === 1 ? '' : 's'} in a row.` }),
-    D.busiestDay ? h('p', { class: 'sub r', i: 3 }, 'Busiest day: ', h('b', { text: prettyDate(D.busiestDay.date) }), `, with ${plural(D.busiestDay.prompts, 'prompt')}.`) : null,
-    m ? h('p', { class: 'sub r', i: 4 }, 'Longest session: ', h('b', { text: duration(m.minutes) }), '. Did you eat?') : null,
+    h('h2', { class: 'r', i: 2, text: '일 연속 출석.' }),
+    D.busiestDay ? h('p', { class: 'sub r', i: 3 }, '가장 바빴던 날: ', h('b', { text: prettyDate(D.busiestDay.date) }), `, 프롬프트 ${fmt(D.busiestDay.prompts)}개.`) : null,
+    m ? h('p', { class: 'sub r', i: 4 }, '가장 길었던 세션: ', h('b', { text: duration(m.minutes) }), '. 밥은 먹었어요?') : null,
   );
 }
 
 {
   const m = D.manners;
   const kind = m.please + m.thanks;
-  const verdict = m.swears > kind ? 'Claude took it personally. (It did not.)'
-    : kind > 0 ? 'Manners cost nothing. Well, a few tokens.'
-    : 'Strictly business.';
+  const verdict = m.swears > kind ? 'Claude는 상처받았어요. (사실 안 받았어요.)'
+    : kind > 0 ? '예의는 공짜예요. 토큰 몇 개만 빼면.'
+    : '용건만 간단히.';
   add('t-ink',
     shapes('ring p-tl', 'pill p-br'),
-    h('div', { class: 'kicker r', i: 0, text: 'Your bedside manner' }),
-    h('div', { class: 'rank r', i: 1 }, h('div', { class: 'n e', text: '🙏' }), h('div', {}, h('div', { class: 'w' }, count(kind)), h('div', { class: 'c', text: 'please & thank-yous' }))),
-    h('div', { class: 'rank r', i: 2 }, h('div', { class: 'n e', text: '🤬' }), h('div', {}, h('div', { class: 'w pop' }, count(m.swears)), h('div', { class: 'c', text: 'prompts with swearing' }))),
-    h('div', { class: 'rank r', i: 3 }, h('div', { class: 'n e', text: '📢' }), h('div', {}, h('div', { class: 'w' }, count(m.shouting)), h('div', { class: 'c', text: 'PROMPTS IN ALL CAPS' }))),
+    h('div', { class: 'kicker r', i: 0, text: '나의 말버릇' }),
+    h('div', { class: 'rank r', i: 1 }, h('div', { class: 'n e', text: '🙏' }), h('div', {}, h('div', { class: 'w' }, count(kind)), h('div', { class: 'c', text: '부탁과 감사 인사' }))),
+    h('div', { class: 'rank r', i: 2 }, h('div', { class: 'n e', text: '🤬' }), h('div', {}, h('div', { class: 'w pop' }, count(m.swears)), h('div', { class: 'c', text: '욕이 섞인 프롬프트' }))),
+    h('div', { class: 'rank r', i: 3 }, h('div', { class: 'n e', text: '📢' }), h('div', {}, h('div', { class: 'w' }, count(m.shouting)), h('div', { class: 'c', text: '대문자로만 외친 프롬프트' }))),
     h('p', { class: 'sub r', i: 4, text: verdict }),
   );
 }
 
 {
   const [name, line] = persona();
-  const again = h('button', { class: 'again r', i: 3, type: 'button', text: 'Watch again' });
+  const again = h('button', { class: 'again r', i: 3, type: 'button', text: '다시 보기' });
   again.addEventListener('pointerdown', (e) => e.stopPropagation());
   again.addEventListener('pointerup', (e) => e.stopPropagation());
   again.addEventListener('click', (e) => { e.stopPropagation(); go(0); });
@@ -428,16 +434,16 @@ if (totalTokens > 0) {
       h('h2', { text: name }),
       h('p', { text: line }),
       h('dl', {},
-        h('div', {}, h('dt', { text: 'Prompts' }), h('dd', { text: fmt(T.prompts) })),
-        h('div', {}, h('dt', { text: 'Tokens' }), h('dd', { text: compact(totalTokens) })),
-        h('div', {}, h('dt', { text: 'Top tool' }), h('dd', { text: D.tools[0] ? D.tools[0].name.replace(/^mcp__/, '') : '—' })),
-        h('div', {}, h('dt', { text: 'Peak hour' }), h('dd', { text: hourLabel(peakHour) })),
-        h('div', {}, h('dt', { text: 'Streak' }), h('dd', { text: plural(D.streak, 'day') })),
-        h('div', {}, h('dt', { text: 'Top project' }), h('dd', { text: D.topProject ? D.topProject.name : '—' })),
+        h('div', {}, h('dt', { text: '프롬프트' }), h('dd', { text: fmt(T.prompts) })),
+        h('div', {}, h('dt', { text: '토큰' }), h('dd', { text: compact(totalTokens) })),
+        h('div', {}, h('dt', { text: '최애 도구' }), h('dd', { text: D.tools[0] ? D.tools[0].name.replace(/^mcp__/, '') : '—' })),
+        h('div', {}, h('dt', { text: '피크 타임' }), h('dd', { text: hourLabel(peakHour) })),
+        h('div', {}, h('dt', { text: '연속 출석' }), h('dd', { text: `${fmt(D.streak)}일` })),
+        h('div', {}, h('dt', { text: '최다 프로젝트' }), h('dd', { text: D.topProject ? D.topProject.name : '—' })),
       ),
     ),
     again,
-    EMBEDDED ? null : h('div', { class: 'hint', style: 'text-align:center', text: 'Demo data · run node scripts/collect.mjs for yours' }),
+    EMBEDDED ? null : h('div', { class: 'hint', style: 'text-align:center', text: '데모 데이터 · node scripts/collect.mjs 로 내 기록 보기' }),
   );
 }
 
