@@ -85,6 +85,10 @@ const CATCHPHRASES = [
 
 const PLEASE = /\b(?:please|pls|plz)\b|부탁|주세요|줄래/i;
 const THANKS = /\b(?:thanks|thank you|thx|ty)\b|고마워|고맙|감사|땡큐/i;
+// Korean-style venting: opening with "아니", stacked ??/!!, and ㅠㅠ/ㅋㅋ.
+const ANI = /^아니(?![가-힣])/;
+const PUNCT = /[?!？！]{2,}/;
+const EMOTE = /[ㅠㅜ]{2,}|[ㅋㅎ]{2,}/;
 const SWEARS = /\b(?:fuck\w*|shit\w*|wtf|damn\w*|crap|bullshit|ffs)\b|씨발|시발|ㅅㅂ|ㅆㅂ|젠장|미친|ㅁㅊ/i;
 
 function promptText(content) {
@@ -127,7 +131,7 @@ async function collect(args) {
   const seenMessages = new Set();
   const seenPrompts = new Set();
   const tokens = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
-  const manners = { please: 0, thanks: 0, swears: 0, shouting: 0 };
+  const manners = { please: 0, thanks: 0, swears: 0, ani: 0, punct: 0, emote: 0 };
   let prompts = 0;
   let promptChars = 0;
   let interrupts = 0;
@@ -219,8 +223,9 @@ async function collect(args) {
       if (PLEASE.test(text)) manners.please++;
       if (THANKS.test(text)) manners.thanks++;
       if (SWEARS.test(text)) manners.swears++;
-      const letters = text.replace(/[^A-Za-z]/g, '');
-      if (letters.length >= 3 && letters === letters.toUpperCase()) manners.shouting++;
+      if (ANI.test(text)) manners.ani++;
+      if (PUNCT.test(text)) manners.punct++;
+      if (EMOTE.test(text)) manners.emote++;
 
       const norm = normalize(text);
       if (norm && norm.length <= 48) {

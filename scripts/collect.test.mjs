@@ -26,7 +26,9 @@ function fixture() {
     user('fix this', '2026-03-02T02:20:00', { uuid: 'dup' }),
     user('fix this.', '2026-03-03T14:00:00'),
     user('WHY', '2026-03-03T14:05:00'),
-    user('why?', '2026-03-05T10:00:00'),
+    user('why??', '2026-03-05T10:00:00'),
+    user('아니 왜 안 돼ㅠㅠ', '2026-03-05T10:00:10'),
+    user('아니면 말고', '2026-03-05T10:00:20'), // "아니면" is not an "아니" opener
     user('please </script><b>x</b> thanks', '2026-03-05T10:01:00'),
     user('please </script><b>x</b> thanks', '2026-03-05T10:01:30'),
     user('fix this', '2026-03-02T02:20:00', { uuid: 'dup' }), // replayed line from a resumed session
@@ -55,7 +57,7 @@ test('aggregates a year of transcripts', () => {
   execFileSync('node', [COLLECT, '--dir', dir, '--year', '2026', '--out', out, '--json', json]);
   const d = JSON.parse(fs.readFileSync(json, 'utf8'));
 
-  assert.equal(d.totals.prompts, 7);
+  assert.equal(d.totals.prompts, 9);
   assert.equal(d.totals.interrupts, 1);
   assert.equal(d.totals.replies, 3);
   assert.equal(d.totals.toolCalls, 3);
@@ -70,7 +72,7 @@ test('aggregates a year of transcripts', () => {
   // Subagent chatter doesn't count toward Claude's catchphrases.
   assert.deepEqual(d.catchphrases, [{ text: "You're absolutely right", count: 1 }, { text: 'Good catch', count: 1 }]);
   assert.deepEqual(d.tokens, { input: 30, output: 300, cacheRead: 3000, cacheWrite: 15 });
-  assert.deepEqual(d.manners, { please: 2, thanks: 2, swears: 0, shouting: 1 });
+  assert.deepEqual(d.manners, { please: 2, thanks: 2, swears: 0, ani: 1, punct: 1, emote: 1 });
   assert.deepEqual(d.slashCommands, [{ name: '/clear', count: 1 }]);
   assert.ok(d.tools.some((t) => t.name === 'mcp__notion'));
 

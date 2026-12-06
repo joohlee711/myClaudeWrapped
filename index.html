@@ -196,7 +196,7 @@ const DEMO = {
   topProject: { name: 'side-project-final-v2', prompts: 6021 },
   longestSession: { minutes: 540, prompts: 388 },
   marathon: { minutes: 1130, prompts: 290 },
-  manners: { please: 212, thanks: 97, swears: 843, shouting: 505 },
+  manners: { please: 212, thanks: 97, swears: 843, ani: 1204, punct: 505, emote: 311 },
 };
 
 const D = EMBEDDED || DEMO;
@@ -407,16 +407,17 @@ if (totalTokens > 0) {
 
 {
   const m = D.manners;
-  const kind = m.please + m.thanks;
-  const verdict = m.swears > kind ? 'Claude는 상처받았어요. (사실 안 받았어요.)'
-    : kind > 0 ? '예의는 공짜예요. 토큰 몇 개만 빼면.'
-    : '용건만 간단히.';
+  const most = Math.max(m.ani, m.punct, m.emote);
+  const verdict = most === 0 ? '용건만 간단히.'
+    : most === m.ani ? '"아니"는 부정이 아니라 추임새죠.'
+    : most === m.punct ? '물음표가 늘수록 인내심은 줄어드는 법.'
+    : 'Claude도 같이 울고 웃었어요. (아마도.)';
   add('t-ink',
     shapes('ring p-tl', 'pill p-br'),
     h('div', { class: 'kicker r', i: 0, text: '나의 말버릇' }),
-    h('div', { class: 'rank r', i: 1 }, h('div', { class: 'n e', text: '🙏' }), h('div', {}, h('div', { class: 'w' }, count(kind)), h('div', { class: 'c', text: '부탁과 감사 인사' }))),
-    h('div', { class: 'rank r', i: 2 }, h('div', { class: 'n e', text: '🤬' }), h('div', {}, h('div', { class: 'w pop' }, count(m.swears)), h('div', { class: 'c', text: '욕이 섞인 프롬프트' }))),
-    h('div', { class: 'rank r', i: 3 }, h('div', { class: 'n e', text: '📢' }), h('div', {}, h('div', { class: 'w' }, count(m.shouting)), h('div', { class: 'c', text: '대문자로만 외친 프롬프트' }))),
+    h('div', { class: 'rank r', i: 1 }, h('div', { class: 'n e', text: '🤦' }), h('div', {}, h('div', { class: 'w pop' }, count(m.ani)), h('div', { class: 'c', text: '"아니"로 시작한 프롬프트' }))),
+    h('div', { class: 'rank r', i: 2 }, h('div', { class: 'n e', text: '⁉️' }), h('div', {}, h('div', { class: 'w' }, count(m.punct)), h('div', { class: 'c', text: '"??" "!!"를 연타한 프롬프트' }))),
+    h('div', { class: 'rank r', i: 3 }, h('div', { class: 'n e', text: '😭' }), h('div', {}, h('div', { class: 'w' }, count(m.emote)), h('div', { class: 'c', text: 'ㅠㅠ·ㅋㅋ를 붙인 프롬프트' }))),
     h('p', { class: 'sub r', i: 4, text: verdict }),
   );
 }
