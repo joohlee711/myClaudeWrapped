@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude Code Wrapped</title>
+<style>
+  :root {
+    --ink: #15122a;
+    --cream: #f5eedc;
+    --cobalt: #2b3bff;
+    --tangerine: #ff7a1a;
+    --lilac: #c9b6ff;
+    --lime: #d4f35a;
+    --ease: cubic-bezier(.2, .9, .25, 1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: #08070f; overflow: hidden; }
+  body {
+    display: grid; place-items: center;
+    font-family: "Inter Tight", "Helvetica Neue", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none; -webkit-user-select: none;
+  }
+
+  /* 9:16 stage; everything inside is sized in container units so it scales as one piece. */
+  #stage {
+    position: relative; overflow: hidden;
+    width: min(100vw, calc(100dvh * 9 / 16)); height: min(100dvh, calc(100vw * 16 / 9));
+    container-type: size;
+    background: var(--ink); color: var(--cream);
+    touch-action: manipulation; cursor: pointer;
+  }
+  @media (min-width: 700px) { #stage { border-radius: 28px; height: min(96dvh, calc(100vw * 16 / 9)); width: min(100vw, calc(96dvh * 9 / 16)); } }
+
+  #bars { position: absolute; z-index: 5; top: 2.2cqh; left: 4cqw; right: 4cqw; display: flex; gap: 1cqw; }
+  #bars i { flex: 1; height: .45cqh; min-height: 3px; border-radius: 9px; background: color-mix(in srgb, currentColor 28%, transparent); overflow: hidden; }
+  #bars i b { display: block; height: 100%; width: 0; background: currentColor; border-radius: inherit; }
+  #chip {
+    position: absolute; z-index: 5; top: 4.2cqh; right: 4cqw;
+    font-size: 2.6cqw; font-weight: 800; letter-spacing: .12em;
+    padding: .5em .9em; border-radius: 99px; background: currentColor;
+  }
+  #chip span { color: var(--ink); mix-blend-mode: normal; }
+  #chip[hidden] { display: none; }
+
+  .slide {
+    position: absolute; inset: 0; padding: 13cqh 8cqw 9cqh;
+    display: flex; flex-direction: column; justify-content: center;
+    background: var(--bg); color: var(--fg);
+    visibility: hidden;
+  }
+  .slide.on { visibility: visible; }
+  .t-ink    { --bg: var(--ink);       --fg: var(--cream); --pop: var(--lime);      --shape: var(--cobalt); --shape2: var(--tangerine); }
+  .t-cobalt { --bg: var(--cobalt);    --fg: var(--cream); --pop: var(--lime);      --shape: var(--ink);    --shape2: var(--lilac); }
+  .t-tang   { --bg: var(--tangerine); --fg: var(--ink);   --pop: var(--cream);     --shape: var(--cobalt); --shape2: var(--lime); }
+  .t-lime   { --bg: var(--lime);      --fg: var(--ink);   --pop: var(--cobalt);    --shape: var(--tangerine); --shape2: var(--ink); }
+  .t-lilac  { --bg: var(--lilac);     --fg: var(--ink);   --pop: var(--cobalt);    --shape: var(--lime);   --shape2: var(--tangerine); }
+  .t-cream  { --bg: var(--cream);     --fg: var(--ink);   --pop: var(--tangerine); --shape: var(--lilac);  --shape2: var(--cobalt); }
+
+  /* Background shapes: a starburst, a ring and a pill, drifting slowly. */
+  .shape { position: absolute; pointer-events: none; }
+  .burst {
+    width: 70cqw; aspect-ratio: 1; background: var(--shape);
+    clip-path: polygon(50% 0, 59% 22%, 79% 9%, 76% 33%, 100% 35%, 82% 52%, 97% 71%, 73% 70%, 68% 94%, 50% 78%, 32% 94%, 27% 70%, 3% 71%, 18% 52%, 0 35%, 24% 33%, 21% 9%, 41% 22%);
+    animation: spin 40s linear infinite;
+  }
+  .ring { width: 46cqw; aspect-ratio: 1; border-radius: 50%; border: 7cqw solid var(--shape2); animation: bob 7s ease-in-out infinite alternate; }
+  .pill { width: 54cqw; height: 15cqw; border-radius: 99px; background: var(--shape2); rotate: -24deg; animation: bob 9s ease-in-out infinite alternate-reverse; }
+  .p-tr { top: -16cqw; right: -22cqw; }
+  .p-bl { bottom: -20cqw; left: -24cqw; }
+  .p-br { bottom: -14cqw; right: -18cqw; }
+  .p-tl { top: -12cqw; left: -20cqw; }
+  @keyframes spin { to { rotate: 360deg; } }
+  @keyframes bob { to { translate: 3cqw -4cqw; } }
+
+  .slide > :not(.shape) { position: relative; z-index: 1; }
+
+  /* Staggered reveal: children with .r slide up when their slide turns on. */
+  .r { opacity: 0; translate: 0 5cqh; }
+  .slide.on .r { animation: rise .7s var(--ease) forwards; animation-delay: calc(var(--i, 0) * .32s + .15s); }
+  @keyframes rise { to { opacity: 1; translate: 0 0; } }
+  .paused .slide.on *, .paused .slide.on { animation-play-state: paused !important; }
+
+  .kicker { font-size: 2.9cqw; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 3cqh; }
+  .kicker.tag { align-self: flex-start; background: var(--fg); color: var(--bg); padding: .55em 1em; border-radius: 99px; }
+  h1 { font-size: 15cqw; line-height: .92; letter-spacing: -.055em; font-weight: 900; text-wrap: balance; }
+  h2 { font-size: 10.5cqw; line-height: .96; letter-spacing: -.05em; font-weight: 900; text-wrap: balance; }
+  .pop { color: var(--pop); }
+  .sub { font-size: 4.2cqw; line-height: 1.3; font-weight: 600; margin-top: 3cqh; opacity: .85; text-wrap: pretty; }
+  .sub b { font-weight: 900; opacity: 1; }
+  .giant { font-size: 25cqw; line-height: .85; letter-spacing: -.07em; font-weight: 900; font-variant-numeric: tabular-nums; display: block; margin-bottom: 2cqh; }
+  .giant.long { font-size: 19cqw; }
+  .hint { position: absolute !important; bottom: 5cqh; left: 8cqw; right: 8cqw; font-size: 3cqw; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3cqw; margin-top: 5cqh; }
+  .stat { border-top: .7cqw solid currentColor; padding-top: 1.5cqh; }
+  .stat strong { display: block; font-size: 8cqw; letter-spacing: -.05em; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .stat > span { font-size: 2.8cqw; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+
+  .rank { display: grid; grid-template-columns: 11cqw 1fr; align-items: start; margin-top: 3.2cqh; }
+  .rank .n { font-size: 12cqw; line-height: .9; font-weight: 900; letter-spacing: -.06em; }
+  .rank .n.e { font-size: 8cqw; line-height: 1.1; }
+  .rank .w { font-size: 8.2cqw; line-height: 1; font-weight: 900; letter-spacing: -.05em; overflow-wrap: anywhere; }
+  .rank .w.long { font-size: 5.6cqw; line-height: 1.08; }
+  .rank .c { font-size: 3.3cqw; font-weight: 800; margin-top: .8cqh; opacity: .8; }
+  .rank:nth-child(n+5) .n { font-size: 8cqw; }
+  .rank:nth-child(n+5) .w { font-size: 5.6cqw; }
+
+  .bubble {
+    align-self: flex-start; max-width: 100%;
+    background: var(--fg); color: var(--bg);
+    padding: 3.2cqh 6cqw; border-radius: 6cqw 6cqw 6cqw 1.2cqw;
+    font-size: 10cqw; line-height: 1; letter-spacing: -.05em; font-weight: 900;
+    overflow-wrap: anywhere; rotate: -2deg;
+  }
+  .bubble.long { font-size: 6.6cqw; line-height: 1.08; }
+  .bubble.claude { border-radius: 6cqw 6cqw 1.2cqw 6cqw; align-self: flex-end; rotate: 2deg; background: var(--pop); color: var(--bg); }
+
+  .hbar { margin-top: 2.4cqh; }
+  .hbar .lab { display: flex; justify-content: space-between; font-size: 4cqw; font-weight: 900; letter-spacing: -.02em; margin-bottom: .7cqh; }
+  .hbar .lab span:last-child { font-variant-numeric: tabular-nums; opacity: .8; }
+  .hbar .trk { height: 2.4cqh; border-radius: 99px; background: color-mix(in srgb, currentColor 16%, transparent); overflow: hidden; }
+  .hbar .fill { height: 100%; width: var(--w); border-radius: inherit; background: currentColor; transform-origin: left; scale: 0 1; }
+  .hbar:first-of-type .fill { background: var(--pop); }
+  .slide.on .hbar .fill { animation: grow 1s var(--ease) forwards; animation-delay: calc(var(--i, 0) * .32s + .35s); }
+  @keyframes grow { to { scale: 1 1; } }
+
+  .clock { display: flex; align-items: flex-end; gap: .7cqw; height: 22cqh; margin-top: 4cqh; }
+  .clock i { flex: 1; height: var(--h); min-height: .5cqh; border-radius: 1cqw 1cqw 0 0; background: currentColor; opacity: .45; transform-origin: bottom; scale: 1 0; }
+  .clock i.peak { background: var(--pop); opacity: 1; }
+  .slide.on .clock i { animation: growy .8s var(--ease) forwards; animation-delay: calc(var(--n) * .03s + .5s); }
+  @keyframes growy { to { scale: 1 1; } }
+  .axis { display: flex; justify-content: space-between; font-size: 2.6cqw; font-weight: 800; letter-spacing: .08em; margin-top: 1cqh; opacity: .7; }
+
+  .card {
+    background: var(--cream); color: var(--ink); border-radius: 6cqw; padding: 4cqh 6cqw;
+    box-shadow: 2cqw 2cqw 0 var(--lime); rotate: -1.5deg;
+  }
+  .card .kicker { margin-bottom: 1.5cqh; opacity: .7; }
+  .card h2 { font-size: 11cqw; color: var(--cobalt); }
+  .card p { font-size: 3.7cqw; line-height: 1.3; font-weight: 600; margin-top: 1.4cqh; }
+  .card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqh 4cqw; margin-top: 3cqh; border-top: .6cqw solid var(--ink); padding-top: 2.4cqh; }
+  .card dt { font-size: 2.5cqw; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .65; }
+  .card dd { font-size: 5.4cqw; font-weight: 900; letter-spacing: -.04em; overflow-wrap: anywhere; line-height: 1.05; }
+  .again {
+    align-self: center; margin-top: 4cqh; font: inherit; font-size: 3.6cqw; font-weight: 900; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ink); background: var(--lime); border: 0; border-radius: 99px; padding: 1.1em 2em; cursor: pointer;
+  }
+  .again:focus-visible { outline: .8cqw solid var(--cream); outline-offset: .8cqw; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shape { animation: none; }
+    .slide.on .r, .slide.on .hbar .fill, .slide.on .clock i { animation-duration: .01s; animation-delay: 0s; }
+  }
+</style>
+</head>
+<body>
+<main id="stage" aria-live="polite">
+  <div id="bars"></div>
+  <div id="chip" hidden><span>DEMO DATA</span></div>
+</main>
+
+<script>
+// scripts/collect.mjs replaces this null with your real stats.
+const EMBEDDED = /*__WRAPPED_DATA__*/null;
+
+// Shown until you run the collector. Invented numbers.
+const DEMO = {
+  year: new Date().getFullYear(),
+  totals: { sessions: 1284, prompts: 21930, replies: 164200, toolCalls: 141870, activeDays: 301, projects: 37, interrupts: 2466, avgPromptChars: 74, longestPrompt: 9120 },
+  tokens: { input: 5.1e6, output: 4.4e7, cacheRead: 6.2e9, cacheWrite: 4.1e8 },
+  topPrompts: [
+    { text: 'continue', count: 1907 },
+    { text: 'still broken', count: 1122 },
+    { text: 'no. revert that', count: 640 },
+    { text: 'why', count: 388 },
+    { text: 'ship it', count: 251 },
+  ],
+  topOpeners: [],
+  mostSent: { text: 'that is NOT what i asked for', count: 276, peakHour: 2 },
+  catchphrases: [{ text: "You're absolutely right", count: 4390 }, { text: 'Good catch', count: 912 }],
+  tools: [
+    { name: 'Bash', count: 52110 }, { name: 'Read', count: 38400 }, { name: 'Edit', count: 29950 },
+    { name: 'Grep', count: 12870 }, { name: 'Write', count: 5210 }, { name: 'Agent', count: 3330 },
+  ],
+  slashCommands: [{ name: '/clear', count: 803 }],
+  models: [],
+  hours: [1210, 1540, 1880, 990, 300, 90, 60, 140, 420, 880, 1190, 1260, 900, 1150, 1320, 1280, 1100, 870, 640, 700, 910, 1050, 1120, 930],
+  weekdays: [1900, 3400, 3600, 3500, 3700, 3300, 2530],
+  months: [],
+  streak: 58,
+  busiestDay: { date: `${new Date().getFullYear()}-03-14`, prompts: 412 },
+  topProject: { name: 'side-project-final-v2', prompts: 6021 },
+  longestSession: { minutes: 540, prompts: 388 },
+  marathon: { minutes: 1130, prompts: 290 },
+  manners: { please: 212, thanks: 97, swears: 843, shouting: 505 },
+};
+
+const D = EMBEDDED || DEMO;
+const T = D.totals;
+
+/* ---------- helpers ---------- */
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k === 'i') el.style.setProperty('--i', v);
+    else if (k === 'style') el.style.cssText = v;
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid) el.append(kid);
+  return el;
+}
+const fmt = (n) => Math.round(n).toLocaleString('en-US');
+function compact(n) {
+  for (const [v, s] of [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']]) {
+    if (n >= v) return (n / v).toFixed(n / v >= 100 ? 0 : 1).replace(/\.0$/, '') + s;
+  }
+  return String(Math.round(n));
+}
+const hourLabel = (hr) => `${hr % 12 || 12}${hr < 12 ? 'am' : 'pm'}`;
+const plural = (n, word) => `${fmt(n)} ${word}${n === 1 ? '' : 's'}`;
+// A number that counts up when its slide appears.
+const count = (n, cls, format = fmt) => h('span', { class: cls || '', 'data-count': n, 'data-format': format === compact ? 'compact' : 'fmt', text: '0' });
+const shapes = (...names) => names.map((n) => h('div', { class: `shape ${n}` }));
+function duration(mins) {
+  if (mins < 60) return plural(mins, 'minute');
+  const hrs = mins / 60;
+  return hrs < 48 ? `${hrs.toFixed(hrs < 10 ? 1 : 0).replace(/\.0$/, '')} hours` : `${Math.round(hrs / 24)} days`;
+}
+function prettyDate(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+}
+
+/* ---------- derived ---------- */
+const peakHour = D.hours.indexOf(Math.max(...D.hours));
+const sumHours = (from, to) => D.hours.slice(from, to).reduce((a, b) => a + b, 0);
+const nightShare = sumHours(0, 5) / T.prompts;
+const totalTokens = D.tokens.input + D.tokens.output + D.tokens.cacheRead + D.tokens.cacheWrite;
+const toolCount = (name) => (D.tools.find((t) => t.name === name) || { count: 0 }).count;
+
+function clockPersona() {
+  if (peakHour < 5) return ['a night owl', 'Nothing good happens after midnight. Except, apparently, your commits.'];
+  if (peakHour < 9) return ['an early bird', 'Coffee first? No. Claude first.'];
+  if (peakHour < 12) return ['a morning person', 'Fresh context window, fresh mind.'];
+  if (peakHour < 18) return ['an afternoon grinder', 'Post-lunch slump, outsourced.'];
+  if (peakHour < 22) return ['an evening shipper', 'Dinner can wait. The build cannot.'];
+  return ['a late-night hacker', '"One more prompt" is a lie you tell yourself.'];
+}
+
+function persona() {
+  const m = D.manners;
+  const kind = m.please + m.thanks;
+  if (nightShare > 0.2) return ['The 2am Debugger', 'Your best ideas and worst decisions share a timezone.'];
+  if (T.interrupts / T.prompts > 0.1) return ['The Backseat Driver', 'You let Claude drive, with one hand on the Esc key.'];
+  if (m.swears >= 5 && m.swears > kind) return ['The Drill Sergeant', 'Feedback was given. Loudly.'];
+  if (kind / T.prompts > 0.12) return ['The Polite One', 'When the robots take over, they will remember you fondly.'];
+  if ((toolCount('Agent') + toolCount('Task')) / Math.max(T.toolCalls, 1) > 0.04) return ['The Delegator', 'Why do it yourself when a subagent can?'];
+  if (T.avgPromptChars > 400) return ['The Novelist', 'Every prompt a spec. Every spec a saga.'];
+  if (T.avgPromptChars < 40) return ['The Minimalist', 'Few words. Big expectations.'];
+  return ['The Steady Shipper', 'No drama. Just diffs.'];
+}
+
+/* ---------- slides ---------- */
+const slides = [];
+const add = (theme, ...kids) => slides.push(h('section', { class: `slide ${theme}` }, ...kids));
+const yearLabel = D.year ? ` ${D.year}` : '';
+
+add('t-ink',
+  shapes('burst p-tr', 'ring p-bl'),
+  h('div', { class: 'kicker tag r', i: 0, text: `Claude Code Wrapped${yearLabel}` }),
+  h('h1', { class: 'r', i: 1 }, 'You and Claude had ', h('span', { class: 'pop', text: 'a year.' })),
+  h('p', { class: 'sub r', i: 2, text: 'Every prompt. Every Esc. Every "one last fix".' }),
+  h('div', { class: 'hint r', i: 4, text: 'Tap to continue · hold to pause' }),
+);
+
+add('t-cobalt',
+  shapes('pill p-tr', 'burst p-bl'),
+  h('div', { class: 'kicker r', i: 0, text: 'You showed up' }),
+  h('div', { class: 'r', i: 1 }, count(T.prompts, `giant pop${T.prompts >= 1e5 ? ' long' : ''}`)),
+  h('h2', { class: 'r', i: 2, text: T.prompts === 1 ? 'prompt sent.' : 'prompts sent.' }),
+  h('div', { class: 'grid r', i: 3 },
+    h('div', { class: 'stat' }, h('strong', {}, count(T.sessions)), h('span', { text: 'sessions' })),
+    h('div', { class: 'stat' }, h('strong', {}, count(T.activeDays)), h('span', { text: 'active days' })),
+    h('div', { class: 'stat' }, h('strong', {}, count(T.projects)), h('span', { text: 'projects' })),
+  ),
+);
+
+{
+  const repeated = D.topPrompts.length >= 3;
+  const list = (repeated ? D.topPrompts : D.topOpeners).slice(0, 5);
+  if (list.length) {
+    add('t-tang',
+      shapes('ring p-tr', 'pill p-br'),
+      h('div', { class: 'kicker r', i: 0, text: repeated ? `Your top prompts${D.year ? ' of ' + D.year : ''}` : 'How your prompts start' }),
+      h('div', {}, list.map((p, n) =>
+        h('div', { class: 'rank r', i: n + 1 },
+          h('div', { class: 'n', text: n + 1 }),
+          h('div', {},
+            h('div', { class: `w${p.text.length > 18 ? ' long' : ''}`, text: repeated ? p.text : `${p.text}…` }),
+            h('div', { class: 'c', text: plural(p.count, 'time') }),
+          ),
+        ))),
+    );
+  }
+}
+
+if (D.mostSent) {
+  const ms = D.mostSent;
+  const share = Math.round(T.prompts / ms.count);
+  add('t-lime',
+    shapes('burst p-br', 'ring p-tl'),
+    h('div', { class: 'kicker r', i: 0, text: 'Your most-sent message' }),
+    h('div', { class: `bubble r${ms.text.length > 22 ? ' long' : ''}`, i: 1, text: ms.text }),
+    h('p', { class: 'sub r', i: 3 }, 'Sent ', h('b', { text: plural(ms.count, 'time') }), `. Mostly around ${hourLabel(ms.peakHour)}.`),
+    h('p', { class: 'sub r', i: 4, text: share > 1 ? `That's one in every ${fmt(share)} prompts.` : 'Consistency is a virtue.' }),
+  );
+}
+
+if (D.catchphrases.length) {
+  const [topPhrase, second] = D.catchphrases;
+  add('t-ink',
+    shapes('pill p-tl', 'burst p-br'),
+    h('div', { class: 'kicker tag r', i: 0, text: "Claude's top reply" }),
+    h('div', { class: `bubble claude r${topPhrase.text.length > 22 ? ' long' : ''}`, i: 1, text: `${topPhrase.text}.` }),
+    h('p', { class: 'sub r', i: 3 }, 'Said ', h('b', {}, count(topPhrase.count)), ` time${topPhrase.count === 1 ? '' : 's'}.`),
+    second ? h('p', { class: 'sub r', i: 4, text: `Runner-up: "${second.text}" (${fmt(second.count)}×).` }) : null,
+  );
+}
+
+if (D.tools.length) {
+  const max = D.tools[0].count;
+  add('t-cream',
+    shapes('ring p-tr'),
+    h('div', { class: 'kicker r', i: 0, text: "Claude's toolbox" }),
+    h('h2', { class: 'r', i: 0 }, count(T.toolCalls, 'pop', compact), ' tool calls.'),
+    h('div', { style: 'margin-top:2cqh' }, D.tools.slice(0, 5).map((t, n) =>
+      h('div', { class: 'hbar r', i: n + 1 },
+        h('div', { class: 'lab' }, h('span', { text: t.name.replace(/^mcp__/, 'MCP: ') }), h('span', { text: fmt(t.count) })),
+        h('div', { class: 'trk' }, h('div', { class: 'fill', style: `--w:${Math.max(3, (t.count / max) * 100)}%` })),
+      ))),
+  );
+}
+
+{
+  const [who, line] = clockPersona();
+  const max = Math.max(...D.hours, 1);
+  add('t-lilac',
+    shapes('burst p-tr'),
+    h('div', { class: 'kicker r', i: 0, text: 'Your coding clock' }),
+    h('h2', { class: 'r', i: 1 }, "You're ", h('span', { class: 'pop', text: who + '.' })),
+    h('div', { class: 'r', i: 2 },
+      h('div', { class: 'clock' }, D.hours.map((v, n) => h('i', { class: n === peakHour ? 'peak' : '', style: `--h:${(v / max) * 100}%;--n:${n}` }))),
+      h('div', { class: 'axis' }, ['12am', '6am', '12pm', '6pm', '11pm'].map((t) => h('span', { text: t }))),
+    ),
+    h('p', { class: 'sub r', i: 3 }, 'Peak hour: ', h('b', { text: hourLabel(peakHour) }), `. ${line}`),
+  );
+}
+
+if (T.interrupts > 0) {
+  const every = Math.max(1, Math.round(T.prompts / T.interrupts));
+  add('t-tang',
+    shapes('burst p-bl', 'ring p-tr'),
+    h('div', { class: 'kicker r', i: 0, text: 'Trust issues' }),
+    h('h2', { class: 'r', i: 1, text: 'You hit Esc' }),
+    h('div', { class: 'r', i: 2 }, count(T.interrupts, `giant pop${T.interrupts >= 1e5 ? ' long' : ''}`)),
+    h('h2', { class: 'r', i: 2, text: T.interrupts === 1 ? 'time.' : 'times.' }),
+    h('p', { class: 'sub r', i: 4, text: `Roughly once every ${plural(every, 'prompt')}. Claude was probably about to get it right.` }),
+  );
+}
+
+if (totalTokens > 0) {
+  // War and Peace is ~587k words, call it ~780k tokens.
+  const books = D.tokens.output / 780000;
+  add('t-cobalt',
+    shapes('ring p-br', 'pill p-tl'),
+    h('div', { class: 'kicker r', i: 0, text: 'The token bill' }),
+    h('div', { class: 'r', i: 1 }, count(totalTokens, 'giant pop', compact)),
+    h('h2', { class: 'r', i: 2, text: 'tokens processed.' }),
+    h('p', { class: 'sub r', i: 3 }, 'Claude wrote ', h('b', { text: compact(D.tokens.output) }), ' of them back to you',
+      books >= 1 ? `, or War and Peace ${books >= 10 ? Math.round(books) : books.toFixed(1)} times over.` : '.'),
+    h('p', { class: 'sub r', i: 4, text: `${compact(D.tokens.cacheRead)} came from cache. Efficient, at least.` }),
+  );
+}
+
+{
+  const m = D.marathon && D.marathon.minutes >= 30 ? D.marathon : null;
+  add('t-lime',
+    shapes('pill p-br', 'burst p-tl'),
+    h('div', { class: 'kicker r', i: 0, text: 'Commitment' }),
+    h('div', { class: 'r', i: 1 }, count(D.streak, 'giant pop')),
+    h('h2', { class: 'r', i: 2, text: `day${D.streak === 1 ? '' : 's'} in a row.` }),
+    D.busiestDay ? h('p', { class: 'sub r', i: 3 }, 'Busiest day: ', h('b', { text: prettyDate(D.busiestDay.date) }), `, with ${plural(D.busiestDay.prompts, 'prompt')}.`) : null,
+    m ? h('p', { class: 'sub r', i: 4 }, 'Longest session: ', h('b', { text: duration(m.minutes) }), '. Did you eat?') : null,
+  );
+}
+
+{
+  const m = D.manners;
+  const kind = m.please + m.thanks;
+  const verdict = m.swears > kind ? 'Claude took it personally. (It did not.)'
+    : kind > 0 ? 'Manners cost nothing. Well, a few tokens.'
+    : 'Strictly business.';
+  add('t-ink',
+    shapes('ring p-tl', 'pill p-br'),
+    h('div', { class: 'kicker r', i: 0, text: 'Your bedside manner' }),
+    h('div', { class: 'rank r', i: 1 }, h('div', { class: 'n e', text: '🙏' }), h('div', {}, h('div', { class: 'w' }, count(kind)), h('div', { class: 'c', text: 'please & thank-yous' }))),
+    h('div', { class: 'rank r', i: 2 }, h('div', { class: 'n e', text: '🤬' }), h('div', {}, h('div', { class: 'w pop' }, count(m.swears)), h('div', { class: 'c', text: 'prompts with swearing' }))),
+    h('div', { class: 'rank r', i: 3 }, h('div', { class: 'n e', text: '📢' }), h('div', {}, h('div', { class: 'w' }, count(m.shouting)), h('div', { class: 'c', text: 'PROMPTS IN ALL CAPS' }))),
+    h('p', { class: 'sub r', i: 4, text: verdict }),
+  );
+}
+
+{
+  const [name, line] = persona();
+  const again = h('button', { class: 'again r', i: 3, type: 'button', text: 'Watch again' });
+  again.addEventListener('pointerdown', (e) => e.stopPropagation());
+  again.addEventListener('pointerup', (e) => e.stopPropagation());
+  again.addEventListener('click', (e) => { e.stopPropagation(); go(0); });
+  add('t-cobalt',
+    shapes('burst p-tr'),
+    h('div', { class: 'card r', i: 1 },
+      h('div', { class: 'kicker', text: `Claude Code Wrapped${yearLabel}` }),
+      h('h2', { text: name }),
+      h('p', { text: line }),
+      h('dl', {},
+        h('div', {}, h('dt', { text: 'Prompts' }), h('dd', { text: fmt(T.prompts) })),
+        h('div', {}, h('dt', { text: 'Tokens' }), h('dd', { text: compact(totalTokens) })),
+        h('div', {}, h('dt', { text: 'Top tool' }), h('dd', { text: D.tools[0] ? D.tools[0].name.replace(/^mcp__/, '') : '—' })),
+        h('div', {}, h('dt', { text: 'Peak hour' }), h('dd', { text: hourLabel(peakHour) })),
+        h('div', {}, h('dt', { text: 'Streak' }), h('dd', { text: plural(D.streak, 'day') })),
+        h('div', {}, h('dt', { text: 'Top project' }), h('dd', { text: D.topProject ? D.topProject.name : '—' })),
+      ),
+    ),
+    again,
+    EMBEDDED ? null : h('div', { class: 'hint', style: 'text-align:center', text: 'Demo data · run node scripts/collect.mjs for yours' }),
+  );
+}
+
+/* ---------- player ---------- */
+const stage = document.getElementById('stage');
+const barsEl = document.getElementById('bars');
+const chip = document.getElementById('chip');
+const SLIDE_MS = 6500;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bars = slides.map(() => barsEl.appendChild(h('i', {}, h('b'))).firstChild);
+stage.append(...slides);
+chip.hidden = Boolean(EMBEDDED);
+
+let current = -1;
+let elapsed = 0;
+let paused = false;
+let last = performance.now();
+
+function runCounters(slide) {
+  for (const el of slide.querySelectorAll('[data-count]')) {
+    const target = Number(el.dataset.count);
+    const format = el.dataset.format === 'compact' ? compact : fmt;
+    if (reduced) { el.textContent = format(target); continue; }
+    const start = performance.now();
+    const token = (el._run = Symbol());
+    const step = (now) => {
+      if (el._run !== token) return;
+      const p = Math.min(1, (now - start - 350) / 1300);
+      el.textContent = format(target * (p <= 0 ? 0 : 1 - Math.pow(1 - p, 4)));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+}
+
+function go(n) {
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  if (current >= 0) slides[current].classList.remove('on');
+  current = n;
+  elapsed = 0;
+  const slide = slides[n];
+  void slide.offsetWidth; // restart CSS animations when revisiting a slide
+  slide.classList.add('on');
+  const fg = getComputedStyle(slide).getPropertyValue('--fg');
+  barsEl.style.color = fg;
+  chip.style.color = fg;
+  chip.firstElementChild.style.color = getComputedStyle(slide).getPropertyValue('--bg');
+  bars.forEach((b, i) => { b.style.width = i < n ? '100%' : '0'; });
+  runCounters(slide);
+}
+
+function tick(now) {
+  const dt = now - last;
+  last = now;
+  if (!paused && !document.hidden) {
+    elapsed += dt;
+    const isLast = current === slides.length - 1;
+    bars[current].style.width = `${Math.min(100, (elapsed / SLIDE_MS) * 100)}%`;
+    if (elapsed >= SLIDE_MS && !isLast) go(current + 1);
+  }
+  requestAnimationFrame(tick);
+}
+
+// Tap right/left to navigate; press and hold to pause.
+let downAt = 0;
+stage.addEventListener('pointerdown', () => { downAt = performance.now(); paused = true; stage.classList.add('paused'); });
+function release(e) {
+  if (!paused) return;
+  paused = false;
+  stage.classList.remove('paused');
+  if (e.type !== 'pointerup' || performance.now() - downAt > 300) return;
+  const rect = stage.getBoundingClientRect();
+  go(current + (e.clientX - rect.left < rect.width * 0.3 ? -1 : 1));
+}
+stage.addEventListener('pointerup', release);
+stage.addEventListener('pointercancel', release);
+stage.addEventListener('pointerleave', release);
+stage.addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(current + 1); }
+  else if (e.key === 'ArrowLeft') go(current - 1);
+});
+
+go(0);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
