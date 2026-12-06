@@ -1,48 +1,50 @@
 # Claude Code Wrapped
 
-Your year with Claude Code, as a tap-through story: top prompts, your most-sent
-message, Claude's favourite reply, tool usage, your coding clock, how often you
-hit Esc, the token bill, streaks, and a final persona card.
+Claude Code와 보낸 한 해를 탭해서 넘겨 보는 스토리로 만들어 줍니다. 최다 프롬프트,
+가장 많이 보낸 메시지, Claude의 최다 답변, 도구 사용 순위, 코딩 시간대, Esc를 누른
+횟수, 토큰 사용량, 연속 출석, 말버릇, 그리고 마지막 페르소나 카드까지.
 
-Stats come from your real local transcripts (`~/.claude/projects`). Everything
-runs on your machine; nothing is uploaded.
+통계는 내 컴퓨터에 있는 실제 Claude Code 기록(`~/.claude/projects`)에서 뽑습니다.
+전부 로컬에서만 돌고, 어디로도 업로드되지 않습니다.
 
-## Use it
+## 사용법
 
 ```sh
-node scripts/collect.mjs        # writes my-wrapped.html
-open my-wrapped.html            # or double-click it
+node scripts/collect.mjs        # my-wrapped.html 생성
+open my-wrapped.html            # 또는 더블클릭
 ```
 
-Options:
+옵션:
 
-| Flag | Meaning |
+| 플래그 | 의미 |
 | --- | --- |
-| `--year <yyyy>` | Year to wrap (default: current year) |
-| `--all` | Ignore the year filter |
-| `--dir <path>` | Transcript directory (default: `~/.claude/projects`, honours `CLAUDE_CONFIG_DIR`) |
-| `--out <file>` | Output HTML (default: `my-wrapped.html`) |
-| `--json <file>` | Also write the raw stats as JSON |
+| `--year <yyyy>` | 집계할 연도 (기본값: 올해) |
+| `--all` | 연도 구분 없이 남아 있는 기록 전체 |
+| `--dir <path>` | 기록 폴더 (기본값: `~/.claude/projects`, `CLAUDE_CONFIG_DIR` 설정 시 그 경로) |
+| `--out <file>` | 출력 HTML 파일 (기본값: `my-wrapped.html`) |
+| `--json <file>` | 원본 통계를 JSON으로도 저장 |
 
-Needs Node 18+. No dependencies.
+Node 18 이상이 필요하고, 설치할 의존성은 없습니다.
 
-Opening `index.html` directly shows the story with made-up demo data.
+`index.html`을 바로 열면 지어낸 데모 데이터로 스토리를 볼 수 있습니다.
 
-Controls: tap or → for next, tap the left edge or ← for back, press and hold to pause.
+조작: 탭 또는 → 로 다음, 왼쪽 가장자리 탭 또는 ← 로 이전, 길게 누르면 일시정지.
 
-## Privacy
+## 개인정보
 
-`my-wrapped.html` contains your short repeated prompts (48 characters or fewer)
-and the folder name of your most-used project. It is git-ignored; look it over
-before sharing.
+`my-wrapped.html`에는 내가 반복해서 보낸 짧은 프롬프트(48자 이하) 원문과 가장 많이
+쓴 프로젝트의 폴더 이름이 들어갑니다. git에는 올라가지 않도록 해 두었지만, 남에게
+공유하기 전에 한 번 훑어보세요.
 
-## Notes
+## 참고
 
-- Claude Code prunes old transcripts (30 days by default, `cleanupPeriodDays` in
-  settings), so the "year" only covers what is still on disk.
-- Hours and days use the timezone of the machine running the collector.
+- 수집기를 돌린 컴퓨터의 기록만 집계됩니다. 웹이나 모바일에서 돌린 클라우드 세션은
+  포함되지 않습니다.
+- Claude Code는 오래된 기록을 지웁니다(기본 30일, settings의 `cleanupPeriodDays`).
+  그래서 "한 해"라고 해도 디스크에 남아 있는 기간만 집계됩니다.
+- 시간대와 날짜는 수집기를 돌린 컴퓨터의 시간대를 따릅니다.
 
-## Tests
+## 테스트
 
 ```sh
 node --test
